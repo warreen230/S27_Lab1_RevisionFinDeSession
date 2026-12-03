@@ -9,7 +9,16 @@
         // TODO: Mettre la couleur de fond des lignes <tr> du tableau en gris plus ou moins foncé
         // #D3D3D3 pour les lignes impaires
         // #E4E4E4 pour les lignes paires
-
+       $(function(){
+            $("table tbody tr").each(function(){
+                if($(this).hasClass("pair")){
+                    $(this).css("background-color","#D3D3D3");
+                }else{
+                      $(this).css("background-color","#E4E4E4");
+                }
+            });
+       });
+    
 
 
         // TODO: Ajouter un appel AJAX de type get pour compléter une tâche lorsque l'on clique sur le bouton Complete
@@ -41,13 +50,16 @@
                 @Locals["IsDone"]
             </th>
             <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
+            <th>
+               @Html.DisplayNameFor(model => model.Project.Name)
+            </th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var item in Model)
         {
-            <tr>
+            <tr class="@(item.Id % 2 == 0 ? "pair" : "")">
                 <td>
                     @Html.DisplayFor(modelItem => item.Name)
                 </td>
@@ -64,6 +76,9 @@
 
                 </td>
                 <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
+                <td>
+                    @Html.DisplayFor(modelItem => item.Project.Name)
+                </td>
                 <td>
                     <button type="button" class="btn btn-primary details" taskId="@item.Id">@Locals["Details"]</button>
                     <button type="button" class="btn btn-danger delete" taskId="@item.Id">@Locals["Delete"]</button>
