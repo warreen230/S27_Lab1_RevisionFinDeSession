@@ -9,28 +9,72 @@
         // TODO: Mettre la couleur de fond des lignes <tr> du tableau en gris plus ou moins foncé
         // #D3D3D3 pour les lignes impaires
         // #E4E4E4 pour les lignes paires
-       $(function(){
-            $("table tbody tr").each(function(){
-                if($(this).hasClass("pair")){
-                    $(this).css("background-color","#D3D3D3");
-                }else{
-                      $(this).css("background-color","#E4E4E4");
-                }
-            });
-       });
+       function Couleur() {
+    $("table tbody tr").each(function (index) {
+        // index commence à 0 (0 = 1re ligne = impaire, 1 = 2e ligne = paire)
+        if (index % 2 === 0) {
+            $(this).css("background-color", "#D3D3D3"); // Lignes impaires (1re, 3e, 5e...)
+        } else {
+            $(this).css("background-color", "#E4E4E4"); // Lignes paires (2e, 4e, 6e...)
+        }
+    });
+}
     
 
 
         // TODO: Ajouter un appel AJAX de type get pour compléter une tâche lorsque l'on clique sur le bouton Complete
         // TODO: Il faut également retirer le bouton Complete et le remplacer par la date de complétion de la tâche
         // Note: La date de complétion doit être affichée en format court et en gras. La méthode toLocaleDateString() de la classe Date va être utile.
+                $(document).ready(function () {
+            $(".complete").on("click", function () {
+                const bouton = $(this);
+        const tacheId = bouton.attr("taskId");
 
+        $.ajax({
+                    url: "/MyTasks/Complete",
+               type: "GET",
+                data: {
+                        tacheId: tacheId
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            const dateCourte = new Date(response.completionDate).toLocaleDateString();
+                            bouton.parent().html(`<strong>${dateCourte}</strong>`);
+                        }
+                    },
+                    error: function () {
+                        alert("Erreur lors de la complétion de la tâche.");
+                    }
+                });
+            });
+        });
 
 
         // TODO: Ajouter un appel AJAX de type get pour effacer une tâche lorsque l'on clique sur le bouton Delete
         // Note: Il faut également retirer le <tr> de la table
         // Note: maintenant que l'on retire un élément, il faudrait mettre à jour notre alternance de couleur pour nos lignes!
+                 $(document).ready(function () {
+                     Couleur();
+                    $(".delete").on("click", function () {
+                        const bouton = $(this);
+                const tacheId = bouton.attr("taskId");
 
+                $.ajax({
+                            url: "/MyTasks/Delete",
+                       type: "Get",
+                        data: {
+                                tacheId: tacheId
+                            },
+                            success: function () {
+                                   bouton.closest("tr").remove();
+                                   Couleur();
+                            },
+                            error: function () {
+                                alert("Erreur lors de la suppression de la tâche.");
+                            }
+                        });
+                    });
+                });
      
     </script>
 }
@@ -64,16 +108,8 @@
                     @Html.DisplayFor(modelItem => item.Name)
                 </td>
                 <td>
-                    @if (item.CompletionDate != null)
-                    {
-                        <b>@item.CompletionDate?.ToShortDateString()</b>
-                        
-                    }
-                    else
-                    {
-                        <button type="button" class="btn btn-primary complete" taskId="@item.Id">@Locals["Complete"]</button>
-                    }
-
+                     <button type="button" class="btn btn-primary complete" taskId="@item.Id">@Locals["Complete"]</button>
+                    
                 </td>
                 <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
                 <td>
